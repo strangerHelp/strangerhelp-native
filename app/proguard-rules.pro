@@ -1,0 +1,3 @@
+-keep class com.strangerhelp.app.** { *; }
+-keep class com.google.gson.** { *; }
+-keepattributes Signature
