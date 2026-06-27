@@ -4,35 +4,63 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.strangerhelp.app.data.api.ApiClient
+import com.strangerhelp.app.data.model.User
 import com.strangerhelp.app.navigation.AppNavigation
+import com.strangerhelp.app.ui.screens.auth.LoginScreen
 import com.strangerhelp.app.ui.theme.StrangerHelpTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ApiClient.init(this)
         enableEdgeToEdge()
+
         setContent {
             StrangerHelpTheme {
-                var isLoggedIn by remember { mutableStateOf(false) }
+                var currentUser by remember { mutableStateOf<User?>(null) }
                 var isLoading by remember { mutableStateOf(true) }
                 val scope = rememberCoroutineScope()
 
+                // Check if already logged in
                 LaunchedEffect(Unit) {
                     try {
                         val res = ApiClient.api.getMe()
-                        isLoggedIn = res.isSuccessful && res.body()?.user != null
+                        if (res.isSuccessful) currentUser = res.body()?.user
                     } catch (_: Exception) {}
                     isLoading = false
                 }
 
-                if (!isLoading) {
-                    AppNavigation(
-                        isLoggedIn = isLoggedIn,
-                        onLoginRequired = { isLoggedIn = true }
-                    )
+                when {
+                    isLoading -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    currentUser == null -> {
+                        LoginScreen(onLoginSuccess = { user ->
+                            currentUser = user
+                        })
+                    }
+                    else -> {
+                        AppNavigation(
+                            user = currentUser!!,
+                            onLogout = {
+                                scope.launch {
+                                    try { ApiClient.api.logout() } catch (_: Exception) {}
+                                    ApiClient.clearSession()
+                                    currentUser = null
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }

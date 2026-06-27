@@ -11,22 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
-import com.strangerhelp.app.data.api.ApiClient
 import com.strangerhelp.app.data.model.User
 import com.strangerhelp.app.ui.theme.*
 
 @Composable
-fun ProfileScreen(navController: NavController) {
-    var user by remember { mutableStateOf<User?>(null) }
-
-    LaunchedEffect(Unit) {
-        try {
-            val res = ApiClient.api.getMe()
-            if (res.isSuccessful) user = res.body()?.user
-        } catch (_: Exception) {}
-    }
-
+fun ProfileScreen(user: User, onLogout: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(24.dp))
 
@@ -34,7 +23,7 @@ fun ProfileScreen(navController: NavController) {
         Surface(modifier = Modifier.size(80.dp), shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                 Text(
-                    user?.name?.take(2)?.uppercase() ?: "?",
+                    user.name.take(2).uppercase(),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -43,11 +32,11 @@ fun ProfileScreen(navController: NavController) {
         }
 
         Spacer(Modifier.height(12.dp))
-        Text(user?.name ?: "Loading...", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        if (user?.verified == 1) {
+        Text(user.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        if (user.verified == 1) {
             Text("✓ Verified", color = Link, style = MaterialTheme.typography.labelMedium)
         }
-        Text(user?.city ?: "", color = Muted, style = MaterialTheme.typography.bodySmall)
+        Text(user.city, color = Muted, style = MaterialTheme.typography.bodySmall)
 
         Spacer(Modifier.height(32.dp))
 
@@ -79,7 +68,7 @@ fun ProfileScreen(navController: NavController) {
 
         // Logout
         OutlinedButton(
-            onClick = { /* logout */ },
+            onClick = { onLogout() },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
         ) {

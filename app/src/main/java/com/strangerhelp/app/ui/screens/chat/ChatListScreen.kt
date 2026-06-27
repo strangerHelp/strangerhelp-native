@@ -16,10 +16,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.strangerhelp.app.data.api.ApiClient
 import com.strangerhelp.app.data.model.Conversation
+import com.strangerhelp.app.data.model.User
 import com.strangerhelp.app.ui.theme.Muted
 
 @Composable
-fun ChatListScreen(navController: NavController) {
+fun ChatListScreen(navController: NavController, user: User) {
     var conversations by remember { mutableStateOf<List<Conversation>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
 

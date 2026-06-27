@@ -23,11 +23,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.strangerhelp.app.data.model.Task
+import com.strangerhelp.app.data.model.User
 import com.strangerhelp.app.ui.theme.*
 import kotlin.math.roundToInt
 
 @Composable
-fun FeedScreen(navController: NavController, viewModel: FeedViewModel = viewModel()) {
+fun FeedScreen(navController: NavController, user: User, viewModel: FeedViewModel = viewModel()) {
     val tasks by viewModel.tasks.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 

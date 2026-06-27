@@ -16,11 +16,12 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.strangerhelp.app.data.api.ApiClient
 import com.strangerhelp.app.data.model.Task
+import com.strangerhelp.app.data.model.User
 import com.strangerhelp.app.ui.theme.*
 import kotlinx.coroutines.launch
 
 @Composable
-fun TasksScreen(navController: NavController) {
+fun TasksScreen(navController: NavController, user: User) {
     var tasks by remember { mutableStateOf<List<Task>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
